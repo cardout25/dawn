@@ -1,0 +1,96 @@
+{%- liquid
+  assign col = section.settings.collection
+  assign show = section.settings.card_count | plus: 0
+-%}
+<div id="co-sell-{{ section.id }}" class="co-sell">
+  <style>
+    #co-sell-{{ section.id }} { padding: {{ section.settings.pad_top }}px 1.6rem {{ section.settings.pad_bottom }}px; }
+    #co-sell-{{ section.id }} .cs-box { max-width: 120rem; margin: 0 auto; background: {{ section.settings.bg }}; color: {{ section.settings.fg }}; border-radius: 2.4rem; padding: 3.2rem 2.4rem; display: grid; gap: 2.8rem; align-items: center; overflow: hidden; }
+    @media (min-width: 900px) { #co-sell-{{ section.id }} .cs-box { grid-template-columns: 1.15fr 1fr; padding: 4.8rem 5.6rem; } }
+    #co-sell-{{ section.id }} .cs-kicker { font-size: 1.3rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: {{ section.settings.accent }}; margin: 0 0 1rem; }
+    #co-sell-{{ section.id }} .cs-heading { font-family: 'Space Grotesk', var(--font-heading-family); font-size: clamp(3rem, 4.4vw, 4.6rem); line-height: 1.04; letter-spacing: -0.02em; margin: 0 0 1.4rem; color: inherit; }
+    #co-sell-{{ section.id }} .cs-text { font-size: 1.6rem; line-height: 1.55; opacity: .85; margin: 0 0 2.2rem; max-width: 46rem; }
+    #co-sell-{{ section.id }} .cs-text p { margin: 0; }
+    #co-sell-{{ section.id }} .cs-rates { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: 0 0 2.6rem; }
+    #co-sell-{{ section.id }} .cs-rate { border: 1px solid rgba(255,255,255,.22); border-radius: 1.4rem; padding: 1.2rem 1.6rem; min-width: 14rem; }
+    #co-sell-{{ section.id }} .cs-rate b { display: block; font-family: 'Space Grotesk', var(--font-heading-family); font-size: 2.8rem; line-height: 1; color: {{ section.settings.accent }}; }
+    #co-sell-{{ section.id }} .cs-rate span { font-size: 1.3rem; opacity: .8; }
+    #co-sell-{{ section.id }} .cs-btns { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+    #co-sell-{{ section.id }} .cs-btn { display: inline-flex; align-items: center; min-height: 4.8rem; padding: 0 2.6rem; border-radius: 999px; font-weight: 600; font-size: 1.5rem; text-decoration: none; }
+    #co-sell-{{ section.id }} .cs-btn--main { background: {{ section.settings.accent }}; color: #111111; }
+    #co-sell-{{ section.id }} .cs-btn--main:hover { filter: brightness(1.06); }
+    #co-sell-{{ section.id }} .cs-btn--ghost { border: 1px solid currentColor; color: inherit; }
+    #co-sell-{{ section.id }} .cs-btn:focus-visible { outline: 3px solid {{ section.settings.accent }}; outline-offset: 3px; }
+    #co-sell-{{ section.id }} .cs-cards { display: grid; grid-template-columns: repeat({{ show }}, minmax(0, 1fr)); gap: 1.2rem; align-items: start; }
+    #co-sell-{{ section.id }} .cs-box > * { min-width: 0; }
+    #co-sell-{{ section.id }} .cs-card { display: block; background: rgba(255,255,255,.06); border-radius: 1.2rem; padding: .8rem; text-decoration: none; color: inherit; }
+    #co-sell-{{ section.id }} .cs-card img { width: 100%; height: auto; aspect-ratio: 5 / 7; object-fit: cover; border-radius: .8rem; display: block; }
+    #co-sell-{{ section.id }} .cs-card small { display: block; font-size: 1.2rem; margin-top: .8rem; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #co-sell-{{ section.id }} .cs-card strong { display: block; font-size: 1.4rem; color: {{ section.settings.accent }}; }
+    @media (max-width: 599px) { #co-sell-{{ section.id }} .cs-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } #co-sell-{{ section.id }} .cs-card:nth-child(n+4) { display: none; } }
+  </style>
+  <div class="cs-box">
+    <div>
+      {%- if section.settings.kicker != blank -%}<p class="cs-kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="cs-heading">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.text != blank -%}<div class="cs-text">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if section.settings.show_rates -%}
+        <div class="cs-rates">
+          <div class="cs-rate"><b>{{ section.settings.cash_pct }}%</b><span>{{ section.settings.cash_label | escape }}</span></div>
+          <div class="cs-rate"><b>{{ section.settings.credit_pct }}%</b><span>{{ section.settings.credit_label | escape }}</span></div>
+        </div>
+      {%- endif -%}
+      <div class="cs-btns">
+        {%- if section.settings.btn1_label != blank -%}<a class="cs-btn cs-btn--main" href="{{ section.settings.btn1_link | default: '/pages/buylist' }}">{{ section.settings.btn1_label | escape }}</a>{%- endif -%}
+        {%- if section.settings.btn2_label != blank and section.settings.btn2_link != blank -%}<a class="cs-btn cs-btn--ghost" href="{{ section.settings.btn2_link }}">{{ section.settings.btn2_label | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+    {%- if col != blank and col.products_count > 0 -%}
+      <div class="cs-cards" aria-label="{{ section.settings.cards_label | escape }}">
+        {%- assign sorted = col.products | sort: 'price' | reverse -%}
+        {%- for p in sorted limit: show -%}
+          {%- assign credit = p.price | times: section.settings.credit_pct | divided_by: 100 -%}
+          <a class="cs-card" href="{{ section.settings.btn1_link | default: '/pages/buylist' }}">
+            {%- if p.featured_image -%}{{ p.featured_image | image_url: width: 300 | image_tag: alt: p.title, loading: 'lazy', sizes: '(min-width: 900px) 150px, 30vw' }}{%- endif -%}
+            <small>{{ p.title | split: ' [' | first }}</small>
+            <strong>{{ section.settings.card_prefix | escape }} {{ credit | money }}</strong>
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Card Out sell banner",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small label", "default": "Buylist" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Sell your cards to us" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Build your list online, get an instant offer, then drop your cards off in store.</p>" },
+    { "type": "checkbox", "id": "show_rates", "label": "Show offer rates", "default": true },
+    { "type": "range", "id": "cash_pct", "label": "Cash rate shown", "min": 10, "max": 100, "step": 1, "unit": "%", "default": 50 },
+    { "type": "text", "id": "cash_label", "label": "Cash label", "default": "of our price in cash" },
+    { "type": "range", "id": "credit_pct", "label": "Store credit rate shown", "min": 10, "max": 100, "step": 1, "unit": "%", "default": 65 },
+    { "type": "text", "id": "credit_label", "label": "Credit label", "default": "in store credit" },
+    { "type": "text", "id": "btn1_label", "label": "Main button label", "default": "Start selling" },
+    { "type": "url", "id": "btn1_link", "label": "Main button link" },
+    { "type": "text", "id": "btn2_label", "label": "Second button label" },
+    { "type": "url", "id": "btn2_link", "label": "Second button link" },
+    { "type": "header", "content": "Cards we're buying" },
+    { "type": "collection", "id": "collection", "label": "Show top cards from" },
+    { "type": "select", "id": "card_count", "label": "Cards shown", "options": [{ "value": "3", "label": "3" }, { "value": "4", "label": "4" }], "default": "4" },
+    { "type": "text", "id": "card_prefix", "label": "Offer prefix", "default": "Up to" },
+    { "type": "text", "id": "cards_label", "label": "Cards description (for screen readers)", "default": "Top cards we're buying" },
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#111111" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#FFFFFF" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#F5C12E" },
+    { "type": "range", "id": "pad_top", "label": "Top padding", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 24 }
+  ],
+  "presets": [{ "name": "Card Out sell banner" }]
+}
+{% endschema %}

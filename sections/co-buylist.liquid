@@ -169,6 +169,22 @@
   </div>
 </div>
 
+<script type="application/json" id="cb-cards-{{ section.id }}">[
+{%- assign first_card = true -%}
+{%- for block in section.blocks -%}
+  {%- if block.settings.collection != blank -%}
+    {%- assign src_col = block.settings.collection -%}
+    {%- paginate src_col.products by 250 -%}
+      {%- for p in src_col.products -%}
+        {%- assign v = p.selected_or_first_available_variant | default: p.variants.first -%}
+        {%- unless first_card -%},{%- endunless -%}
+        {%- assign first_card = false -%}
+        {"id":{{ p.id | json }},"title":{{ p.title | json }},"price":{{ v.price | divided_by: 100.0 | json }},"url":{{ p.url | json }},"game":{{ block.settings.label | default: src_col.title | json }},"img":{% if p.featured_image %}{{ p.featured_image | image_url: width: 140 | json }}{% else %}""{% endif %}}
+      {%- endfor -%}
+    {%- endpaginate -%}
+  {%- endif -%}
+{%- endfor -%}
+]</script>
 <script>
   (function () {
     var root = document.getElementById('co-buy-{{ section.id }}');
@@ -315,11 +331,21 @@
     var deb; qEl.addEventListener('input', function () { clearTimeout(deb); deb = setTimeout(function () { shown = PAGE; renderList(); }, 150); });
     setEl.addEventListener('change', function () { shown = PAGE; renderList(); });
 
-    Promise.all(SOURCES.map(fetchAll)).then(function (all) {
+    (function () {
+      var raw = [];
+      try { raw = JSON.parse((document.getElementById('cb-cards-{{ section.id }}') || {}).textContent || '[]'); } catch (e) { raw = []; }
       var seen = {};
-      all.forEach(function (arr) { arr.forEach(function (c) { if (!seen[c.id]) { seen[c.id] = true; cards.push(c); } }); });
+      raw.forEach(function (p) {
+        var price = parseFloat(p.price);
+        if (!isFinite(price) || seen[p.id]) return;
+        seen[p.id] = true;
+        var t = String(p.title || '');
+        var code = t.indexOf('[') > -1 ? t.split('[').pop().replace(']', '').trim() : '';
+        var set = code ? code.split(' ')[0] : '';
+        cards.push({ id: String(p.id), title: t, name: t.split(' [')[0], code: code, set: set, game: p.game, price: price, url: p.url, img: p.img ? (p.img.indexOf('//') === 0 ? 'https:' + p.img : p.img) : '' });
+      });
       buildFilters(); renderList(); renderCart();
-    });
+    })();
   })();
 </script>
 
