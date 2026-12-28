@@ -1,16 +1,48 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "buylist": {
       "type": "co-buylist",
       "blocks": {
-        "src_riftbound": { "type": "source", "settings": { "collection": "riftbound-singles", "label": "Riftbound" } },
-        "src_pokemon": { "type": "source", "settings": { "collection": "pokemon-singles", "label": "Pokémon" } }
+        "src_riftbound": {
+          "type": "source",
+          "settings": {
+            "collection": "riftbound-singles",
+            "label": "Riftbound"
+          }
+        },
+        "src_pokemon": {
+          "type": "source",
+          "settings": {
+            "collection": "pokemon-singles",
+            "label": "Pokémon"
+          }
+        },
+        "src_magic": {
+          "type": "source",
+          "settings": {
+            "collection": "magic-singles",
+            "label": "Magic"
+          }
+        }
       },
-      "block_order": ["src_riftbound", "src_pokemon"],
+      "block_order": [
+        "src_riftbound",
+        "src_pokemon",
+        "src_magic"
+      ],
       "settings": {
         "kicker": "Buylist",
         "heading": "Sell your cards to Card Out",
-        "intro": "Get cash or store credit for your Riftbound and Pokémon singles. Store credit pays more.",
+        "intro": "Get cash or store credit for your Riftbound, Pokémon and Magic singles. Store credit pays more.",
         "dropoff_text": "Bring your cards to the store. We check condition and pay you on the spot.",
         "cash_pct": 50,
         "credit_pct": 65,
@@ -25,5 +57,7 @@
       }
     }
   },
-  "order": ["buylist"]
+  "order": [
+    "buylist"
+  ]
 }

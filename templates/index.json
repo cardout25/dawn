@@ -402,7 +402,7 @@
       "settings": {
         "kicker": "Buylist",
         "heading": "Sell your cards to Card Out",
-        "text": "<p>Got Riftbound or Pokémon singles you don’t need? Build your list online, see your offer instantly, then drop them off in store.</p>",
+        "text": "<p>Got Riftbound, Pokémon or Magic singles you don’t need? Build your list online, see your offer instantly, then drop them off in store.</p>",
         "show_rates": true,
         "cash_pct": 50,
         "cash_label": "of our price in cash",
