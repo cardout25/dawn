@@ -1,0 +1,85 @@
+{%- liquid
+  assign qr = section.settings.qr_image
+-%}
+<div id="co-pay-{{ section.id }}" class="co-pay">
+  <style>
+    #co-pay-{{ section.id }} { --ink: #111111; --coral: #F25C54; --yellow: #F5C12E; --muted: #5A5A5A; background: {{ section.settings.bg }}; padding: 4.8rem 1.6rem 6.4rem; color: var(--ink); }
+    #co-pay-{{ section.id }} .cp-wrap { max-width: 104rem; margin: 0 auto; display: grid; gap: 3.2rem; grid-template-columns: 1fr; align-items: start; }
+    #co-pay-{{ section.id }} .cp-card { order: -1; }
+    @media (min-width: 860px) { #co-pay-{{ section.id }} .cp-wrap { grid-template-columns: 1.1fr 1fr; gap: 5.6rem; } #co-pay-{{ section.id }} .cp-card { order: 0; position: sticky; top: 2.4rem; } }
+    #co-pay-{{ section.id }} .cp-heading { font-size: clamp(3.2rem, 5vw, 4.8rem); line-height: 1.05; margin: 0 0 1.2rem; letter-spacing: -0.02em; }
+    #co-pay-{{ section.id }} .cp-intro { font-size: 1.7rem; line-height: 1.55; color: var(--muted); margin: 0 0 2.8rem; }
+    #co-pay-{{ section.id }} .cp-steps { list-style: none; margin: 0 0 2.8rem; padding: 0; display: grid; gap: 1.2rem; counter-reset: cp; }
+    #co-pay-{{ section.id }} .cp-step { counter-increment: cp; display: grid; grid-template-columns: 4rem 1fr; gap: 1.4rem; align-items: start; background: #FFFFFF; border: 1px solid rgba(17,17,17,.1); border-radius: 1.4rem; padding: 1.6rem; }
+    #co-pay-{{ section.id }} .cp-step::before { content: counter(cp); width: 4rem; height: 4rem; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; font-weight: 700; font-size: 1.6rem; }
+    #co-pay-{{ section.id }} .cp-step strong { display: block; font-size: 1.6rem; margin-bottom: .3rem; }
+    #co-pay-{{ section.id }} .cp-step span { font-size: 1.45rem; line-height: 1.5; color: var(--muted); }
+    #co-pay-{{ section.id }} .cp-note { font-size: 1.4rem; line-height: 1.55; background: #FFF4D6; border-left: 4px solid var(--yellow); padding: 1.4rem 1.6rem; border-radius: .8rem; margin: 0; }
+    #co-pay-{{ section.id }} .cp-card { background: #FFFFFF; border-radius: 2.4rem; padding: 2.8rem; box-shadow: 0 18px 40px rgba(17,17,17,.12); text-align: center; border-top: 8px solid var(--coral); }
+    #co-pay-{{ section.id }} .cp-card img { width: 100%; max-width: 36rem; height: auto; display: block; margin: 0 auto; image-rendering: pixelated; }
+    #co-pay-{{ section.id }} .cp-payee { font-weight: 700; font-size: 1.8rem; margin: 1.6rem 0 .4rem; }
+    #co-pay-{{ section.id }} .cp-sub { font-size: 1.4rem; color: var(--muted); margin: 0 0 1.8rem; }
+    #co-pay-{{ section.id }} .cp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 4.6rem; padding: 0 2.4rem; border-radius: 999px; background: var(--ink); color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 1.5rem; }
+    #co-pay-{{ section.id }} .cp-btn:hover { background: var(--coral); }
+    #co-pay-{{ section.id }} .cp-btn:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+  </style>
+  <div class="cp-wrap">
+    <div>
+      {%- if section.settings.heading != blank -%}<h1 class="cp-heading">{{ section.settings.heading | escape }}</h1>{%- endif -%}
+      {%- if section.settings.intro != blank -%}<div class="cp-intro">{{ section.settings.intro }}</div>{%- endif -%}
+      {%- if section.blocks.size > 0 -%}
+        <ol class="cp-steps">
+          {%- for block in section.blocks -%}
+            <li class="cp-step" {{ block.shopify_attributes }}>
+              <div><strong>{{ block.settings.title | escape }}</strong><span>{{ block.settings.text | escape }}</span></div>
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+      {%- if section.settings.note != blank -%}<div class="cp-note">{{ section.settings.note }}</div>{%- endif -%}
+    </div>
+    <div class="cp-card">
+      {%- if qr != blank -%}
+        {{ qr | image_url: width: 900 | image_tag: alt: section.settings.qr_alt, loading: 'eager', sizes: '(min-width: 860px) 360px, 90vw' }}
+      {%- else -%}
+        {{ 'image' | placeholder_svg_tag }}
+      {%- endif -%}
+      {%- if section.settings.payee != blank -%}<p class="cp-payee">{{ section.settings.payee | escape }}</p>{%- endif -%}
+      {%- if section.settings.payee_sub != blank -%}<p class="cp-sub">{{ section.settings.payee_sub | escape }}</p>{%- endif -%}
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a class="cp-btn" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Card Out PayNow",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "color", "id": "bg", "label": "Background", "default": "#FFF8EC" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Pay with PayNow" },
+    { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Scan our SGQR code with any Singapore banking app.</p>" },
+    { "type": "image_picker", "id": "qr_image", "label": "PayNow / SGQR code" },
+    { "type": "text", "id": "qr_alt", "label": "QR image description", "default": "PayNow SGQR code for Card Out Pte. Ltd." },
+    { "type": "text", "id": "payee", "label": "Payee name", "default": "CARD OUT PTE. LTD." },
+    { "type": "text", "id": "payee_sub", "label": "Text under payee", "default": "Scan with DBS, OCBC, UOB, GrabPay and more" },
+    { "type": "richtext", "id": "note", "label": "Note" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Contact us" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Step" },
+        { "type": "textarea", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Card Out PayNow" }]
+}
+{% endschema %}

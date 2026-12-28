@@ -1,0 +1,67 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "paynow": {
+      "type": "co-paynow",
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "title": "Place your order",
+            "text": "At checkout, choose PayNow as your payment method. Your order number (e.g. #1001) is shown on the confirmation page and in your email."
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "title": "Scan and pay",
+            "text": "Scan the QR code with your banking app and pay the exact order total in SGD."
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "title": "Add your order number",
+            "text": "Put your order number in the payment reference so we can match it quickly."
+          }
+        },
+        "s4": {
+          "type": "step",
+          "settings": {
+            "title": "We confirm and pack",
+            "text": "Once payment is received we mark your order as paid and get it ready for collection or delivery."
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "settings": {
+        "bg": "#FFF8EC",
+        "heading": "Pay with PayNow",
+        "intro": "<p>Scan our SGQR code with any Singapore banking app. Fast, free and no card needed.</p>",
+        "qr_image": "shopify://shop_images/QR_code.png",
+        "qr_alt": "PayNow SGQR code for Card Out Pte. Ltd.",
+        "payee": "",
+        "payee_sub": "Scan with DBS, OCBC, UOB, GrabPay and more",
+        "note": "<p>Please double-check the payee name shows <strong>CARD OUT PTE. LTD.</strong> before you pay. Orders not paid within 24 hours may be cancelled.</p>",
+        "button_label": "Questions? Contact us",
+        "button_link": "/pages/contact"
+      }
+    }
+  },
+  "order": [
+    "paynow"
+  ]
+}
