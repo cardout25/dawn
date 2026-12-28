@@ -179,7 +179,7 @@
         {%- assign v = p.selected_or_first_available_variant | default: p.variants.first -%}
         {%- unless first_card -%},{%- endunless -%}
         {%- assign first_card = false -%}
-        {"id":{{ p.id | json }},"title":{{ p.title | json }},"price":{{ v.price | divided_by: 100.0 | json }},"url":{{ p.url | json }},"game":{{ block.settings.label | default: src_col.title | json }},"img":{% if p.featured_image %}{{ p.featured_image | image_url: width: 140 | json }}{% else %}""{% endif %}}
+        {"id":{{ p.id | json }},"title":{{ p.title | json }},"price":{{ v.price | divided_by: 100.0 | json }},"url":{{ p.url | json }},"game":{{ block.settings.label | default: src_col.title | json }},{% if block.settings.pricing == 'buy_price' %}"buy":{{ p.metafields.buylist.cash_sgd.value | default: 0 | json }},"cm":{{ block.settings.credit_of_cash_pct | default: 115 | divided_by: 100.0 | json }},{% endif %}"img":{% if p.featured_image %}{{ p.featured_image | image_url: width: 140 | json }}{% else %}""{% endif %}}
       {%- endfor -%}
     {%- endpaginate -%}
   {%- endif -%}
@@ -216,6 +216,7 @@
     function floor5(n) { return Math.floor(n * 20 + 1e-9) / 20; }
     function offer(card, condK, rate) {
       var c = CONDS.filter(function (x) { return x.k === condK; })[0] || CONDS[0];
+      if (card.buy) return floor5(card.buy * (rate === CREDIT ? card.cm : 1) * c.f);
       return floor5(card.price * rate * c.f);
     }
     function load() { try { var v = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
@@ -342,7 +343,8 @@
         var t = String(p.title || '');
         var code = t.indexOf('[') > -1 ? t.split('[').pop().replace(']', '').trim() : '';
         var set = code ? code.split(' ')[0] : '';
-        cards.push({ id: String(p.id), title: t, name: t.split(' [')[0], code: code, set: set, game: p.game, price: price, url: p.url, img: p.img ? (p.img.indexOf('//') === 0 ? 'https:' + p.img : p.img) : '' });
+        if (p.buy !== undefined && !(parseFloat(p.buy) > 0)) return;
+        cards.push({ id: String(p.id), title: t, name: t.split(' [')[0], code: code, set: set, game: p.game, price: price, buy: p.buy !== undefined ? parseFloat(p.buy) : null, cm: parseFloat(p.cm) || 1.15, url: p.url, img: p.img ? (p.img.indexOf('//') === 0 ? 'https:' + p.img : p.img) : '' });
       });
       buildFilters(); renderList(); renderCart();
     })();
@@ -378,7 +380,9 @@
       "name": "Game",
       "settings": [
         { "type": "collection", "id": "collection", "label": "Singles collection" },
-        { "type": "text", "id": "label", "label": "Game name", "default": "Riftbound" }
+        { "type": "text", "id": "label", "label": "Game name", "default": "Riftbound" },
+        { "type": "select", "id": "pricing", "label": "Offer based on", "options": [{ "value": "sell_pct", "label": "% of our sell price" }, { "value": "buy_price", "label": "Buylist price on each product (e.g. Card Kingdom)" }], "default": "sell_pct" },
+        { "type": "number", "id": "credit_of_cash_pct", "label": "Store credit (% of cash offer)", "default": 115, "info": "Only used with buylist price on each product. 115 = cash x 1.15" }
       ]
     }
   ],

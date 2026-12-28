@@ -30,7 +30,9 @@
           "type": "source",
           "settings": {
             "collection": "magic-singles",
-            "label": "Magic"
+            "label": "Magic",
+            "pricing": "buy_price",
+            "credit_of_cash_pct": 115
           }
         }
       },
