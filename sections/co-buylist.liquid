@@ -48,6 +48,7 @@
   #co-buy-{{ section.id }} .cb-credit b { color: var(--coral-dark); }
   #co-buy-{{ section.id }} .cb-actions { display: flex; gap: .8rem; align-items: center; }
   #co-buy-{{ section.id }} .cb-actions select { height: 3.8rem; font-size: 1.3rem; padding: 0 2.6rem 0 1.2rem; }
+  #co-buy-{{ section.id }} .cb-lcond { height: 3.2rem; font-size: 1.2rem; padding: 0 2.2rem 0 .8rem; margin-right: .4rem; }
   #co-buy-{{ section.id }} .cb-add { min-height: 3.8rem; padding: 0 1.6rem; border-radius: 999px; border: 0; background: var(--coral); color: #FFFFFF; font: inherit; font-weight: 600; font-size: 1.4rem; cursor: pointer; white-space: nowrap; }
   #co-buy-{{ section.id }} .cb-add:hover { background: #D9443C; }
   #co-buy-{{ section.id }} .cb-more { display: block; margin: 1.6rem auto 0; min-height: 4.4rem; padding: 0 2.4rem; border-radius: 999px; border: 1px solid var(--ink); background: #FFFFFF; font: inherit; font-weight: 600; font-size: 1.4rem; cursor: pointer; }
@@ -300,8 +301,8 @@
       sell.forEach(function (l, i) {
         var c = byId(l.id); var oc = offer(c, l.cond, CASH), ocr = offer(c, l.cond, CREDIT);
         count += l.qty; cash += oc * l.qty; credit += ocr * l.qty;
-        html += '<li class="cb-line"><div><div class="cb-line-name">' + esc(c.name) + '</div><div class="cb-line-sub">' + esc(c.code || c.game) + ' · ' + l.cond + ' · ' + money(oc) + ' / ' + money(ocr) + ' each</div></div>' +
-          '<div class="cb-line-ctrl"><button type="button" class="cb-qbtn" data-dec="' + i + '" aria-label="One fewer ' + esc(c.name) + '">−</button><span aria-label="Quantity">' + l.qty + '</span>' +
+        html += '<li class="cb-line"><div><div class="cb-line-name">' + esc(c.name) + '</div><div class="cb-line-sub">' + esc(c.code || c.game) + ' · ' + money(oc) + ' cash / ' + money(ocr) + ' credit each</div></div>' +
+          '<div class="cb-line-ctrl"><label class="cb-vh" for="lcond-' + i + '">Condition for ' + esc(c.name) + '</label><select class="cb-lcond" id="lcond-' + i + '" data-lcond="' + i + '">' + CONDS.map(function (x) { return '<option value="' + x.k + '"' + (x.k === l.cond ? ' selected' : '') + ' title="' + x.label + '">' + x.k + (x.f < 1 ? ' ' + Math.round(x.f * 100) + '%' : '') + '</option>'; }).join('') + '</select><button type="button" class="cb-qbtn" data-dec="' + i + '" aria-label="One fewer ' + esc(c.name) + '">−</button><span aria-label="Quantity">' + l.qty + '</span>' +
           '<button type="button" class="cb-qbtn" data-inc="' + i + '" aria-label="One more ' + esc(c.name) + '">+</button></div></li>';
         text.push(l.qty + ' x ' + c.title + ' (' + c.game + ') - ' + l.cond + ' - cash ' + money(oc) + ' / credit ' + money(ocr) + ' each');
       });
@@ -334,6 +335,16 @@
       var ce = root.querySelector('[data-cash="' + id + '"]'), cr = root.querySelector('[data-credit="' + id + '"]');
       if (ce) ce.textContent = money(offer(c, t.value, CASH));
       if (cr) cr.textContent = money(offer(c, t.value, CREDIT));
+    });
+    root.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.hasAttribute || !t.hasAttribute('data-lcond')) return;
+      var i = parseInt(t.getAttribute('data-lcond'), 10), l = sell[i];
+      if (!l) return;
+      var same = sell.filter(function (x, j) { return j !== i && x.id === l.id && x.cond === t.value; })[0];
+      if (same) { same.qty = Math.min(MAXQ, same.qty + l.qty); sell.splice(i, 1); }
+      else { l.cond = t.value; }
+      renderCart();
     });
     root.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
