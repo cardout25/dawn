@@ -6,6 +6,8 @@
   for block in section.blocks
     if block.settings.collection != blank
       assign handles = handles | append: block.settings.collection.handle | append: '|' | append: block.settings.label | append: ','
+    elsif block.type == 'list'
+      assign handles = handles | append: 'list|' | append: block.settings.label | append: ','
     endif
   endfor
 -%}
@@ -182,6 +184,18 @@
         {"id":{{ p.id | json }},"title":{{ p.title | json }},"price":{{ v.price | divided_by: 100.0 | json }},"url":{{ p.url | json }},"game":{{ block.settings.label | default: src_col.title | json }},{% if block.settings.pricing == 'buy_price' %}"buy":{{ p.metafields.buylist.cash_sgd.value | default: 0 | json }},"cm":{{ block.settings.credit_of_cash_pct | default: 115 | divided_by: 100.0 | json }},{% endif %}"img":{% if p.featured_image %}{{ p.featured_image | image_url: width: 140 | json }}{% else %}""{% endif %}}
       {%- endfor -%}
     {%- endpaginate -%}
+  {%- elsif block.type == 'list' -%}
+    {%- assign list_name = block.settings.list_name | default: 'Reserved List' -%}
+    {%- paginate shop.metaobjects.buylist_card.values by 250 -%}
+      {%- for mo in shop.metaobjects.buylist_card.values -%}
+        {%- if mo.list.value == list_name and mo.cash_sgd.value > 0 -%}
+          {%- unless first_card -%},{%- endunless -%}
+          {%- assign first_card = false -%}
+          {%- capture mo_title -%}{{ mo.card_name.value }} [{{ mo.set_code.value }}{% if mo.collector_number.value != blank %} - {{ mo.collector_number.value }}{% endif %}]{%- endcapture -%}
+          {"id":{{ 'mo' | append: mo.system.id | json }},"title":{{ mo_title | json }},"set_name":{{ mo.set_name.value | json }},"price":{{ mo.cash_sgd.value | json }},"url":"","game":{{ block.settings.label | default: list_name | json }},"buy":{{ mo.cash_sgd.value | json }},"cm":{{ block.settings.credit_of_cash_pct | default: 115 | divided_by: 100.0 | json }},"img":{% if mo.image.value %}{{ mo.image.value | image_url: width: 140 | json }}{% else %}""{% endif %}}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endpaginate -%}
   {%- endif -%}
 {%- endfor -%}
 ]</script>
@@ -212,7 +226,7 @@
 
     var cards = [], shown = PAGE, game = '', sell = [];
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    function money(n) { return '$' + n.toFixed(2); }
+    function money(n) { return '$' + n.toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function floor5(n) { return Math.floor(n * 20 + 1e-9) / 20; }
     function offer(card, condK, rate) {
       var c = CONDS.filter(function (x) { return x.k === condK; })[0] || CONDS[0];
@@ -383,6 +397,16 @@
         { "type": "text", "id": "label", "label": "Game name", "default": "Riftbound" },
         { "type": "select", "id": "pricing", "label": "Offer based on", "options": [{ "value": "sell_pct", "label": "% of our sell price" }, { "value": "buy_price", "label": "Buylist price on each product (e.g. Card Kingdom)" }], "default": "sell_pct" },
         { "type": "number", "id": "credit_of_cash_pct", "label": "Store credit (% of cash offer)", "default": 115, "info": "Only used with buylist price on each product. 115 = cash x 1.15" }
+      ]
+    },
+    {
+      "type": "list",
+      "name": "Card list",
+      "settings": [
+        { "type": "paragraph", "content": "Shows cards from Content > Metaobjects > Buylist card, e.g. Reserved List cards you want to buy but don't stock. Offers use each card's cash offer (SGD)." },
+        { "type": "text", "id": "label", "label": "Filter name", "default": "Reserved List" },
+        { "type": "text", "id": "list_name", "label": "Show cards whose List field is", "default": "Reserved List" },
+        { "type": "number", "id": "credit_of_cash_pct", "label": "Store credit (% of cash offer)", "default": 115 }
       ]
     }
   ],

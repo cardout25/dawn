@@ -34,12 +34,21 @@
             "pricing": "buy_price",
             "credit_of_cash_pct": 115
           }
+        },
+        "list_reserved": {
+          "type": "list",
+          "settings": {
+            "label": "Reserved List",
+            "list_name": "Reserved List",
+            "credit_of_cash_pct": 115
+          }
         }
       },
       "block_order": [
         "src_riftbound",
         "src_pokemon",
-        "src_magic"
+        "src_magic",
+        "list_reserved"
       ],
       "settings": {
         "kicker": "Buylist",
