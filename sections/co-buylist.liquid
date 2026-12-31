@@ -280,11 +280,11 @@
       if (!rows.length) { listEl.innerHTML = '<li class="cb-empty">No cards match. Try another search, or ask us about cards not listed.</li>'; moreBtn.hidden = true; return; }
       var html = '';
       rows.slice(0, shown).forEach(function (c) {
-        var opts = CONDS.map(function (x) { return '<option value="' + x.k + '">' + x.k + '</option>'; }).join('');
+        var opts = CONDS.map(function (x) { return '<option value="' + x.k + '" title="' + x.label + '">' + x.k + (x.f < 1 ? ' ' + Math.round(x.f * 100) + '%' : '') + '</option>'; }).join('');
         html += '<li class="cb-row">' +
           (c.img ? '<img class="cb-thumb" src="' + esc(c.img) + '" alt="" loading="lazy">' : '<span class="cb-thumb"></span>') +
           '<div><p class="cb-name">' + esc(c.name) + '</p><p class="cb-meta">' + esc([c.game, c.code].filter(Boolean).join(' · ')) + '</p>' +
-          '<div class="cb-offer"><span class="cb-cash">Cash <b>' + money(offer(c, 'NM', CASH)) + '</b></span><span class="cb-credit">Credit <b>' + money(offer(c, 'NM', CREDIT)) + '</b></span></div></div>' +
+          '<div class="cb-offer" aria-live="polite"><span class="cb-cash">Cash <b data-cash="' + c.id + '">' + money(offer(c, 'NM', CASH)) + '</b></span><span class="cb-credit">Credit <b data-credit="' + c.id + '">' + money(offer(c, 'NM', CREDIT)) + '</b></span></div></div>' +
           '<div class="cb-actions"><label class="cb-vh" for="cond-' + c.id + '">Condition for ' + esc(c.name) + '</label><select id="cond-' + c.id + '" data-cond="' + c.id + '">' + opts + '</select>' +
           '<button type="button" class="cb-add" data-add="' + c.id + '" aria-label="Add ' + esc(c.name) + ' to sell list">Add</button></div></li>';
       });
@@ -326,6 +326,15 @@
       Object.keys(sets).sort().forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s; setEl.appendChild(o); });
     }
 
+    root.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.hasAttribute || !t.hasAttribute('data-cond')) return;
+      var id = t.getAttribute('data-cond'), c = byId(id);
+      if (!c) return;
+      var ce = root.querySelector('[data-cash="' + id + '"]'), cr = root.querySelector('[data-credit="' + id + '"]');
+      if (ce) ce.textContent = money(offer(c, t.value, CASH));
+      if (cr) cr.textContent = money(offer(c, t.value, CREDIT));
+    });
     root.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-add')) {
